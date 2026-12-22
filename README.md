@@ -1,5 +1,7 @@
 # Grounded or not?
 
+[![Tests](https://github.com/tarunshhharma/PolicyProof/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/tarunshhharma/PolicyProof/actions/workflows/tests.yml)
+
 Check a support answer against a policy, one claim at a time. Runs offline with Python 3.9+ and the standard library. No installation or API key needed.
 
 ## Run
@@ -23,6 +25,10 @@ from grounded import check
 print(check("Shipping costs six dollars. Keep your receipt.", "Shipping is free.",
             required=["Keep your receipt."]))
 ```
+
+## CLI demo
+
+![PolicyProof checks five answers, including a mixed answer with an unsupported gift card promise.](docs/demo.gif)
 
 ## How it works
 
