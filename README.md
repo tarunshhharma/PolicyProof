@@ -1,0 +1,39 @@
+# Grounded or not?
+
+A small offline checker for short English support policies. It reports each claim separately so a correct opening sentence cannot hide an invented promise.
+
+Run all five examples with Python 3.10+ from this directory. No packages or API keys are needed.
+
+```sh
+python checker.py
+```
+
+Try your own policy and answer, then run the tests.
+
+```sh
+python checker.py "Shipping is free. Keep your receipt." "Shipping is free, but delivery takes 2 days." --require "Keep your receipt."
+python -m unittest -v
+```
+
+The first claim is supported by "Shipping is free." The delivery estimate is unsupported. "Keep your receipt." appears under `missing`. Repeat `--require` for each mandatory clause. Without it, the checker assumes no facts are mandatory.
+
+## How it decides
+
+`check(reference, answer, required=())` splits both inputs at sentence boundaries, newlines, semicolons and some conjunctions. It indexes policy clauses after normalizing case, whitespace, final punctuation, a few contractions and working/business days. It preserves word order, numbers and conditions.
+
+| Verdict | Evidence |
+| --- | --- |
+| supported | A whole normalized clause matches. |
+| contradicted | Flipping one simple predicate such as "is" to "is not" produces a match. |
+| ambiguous | The policy contains both versions. |
+| unsupported | Neither version matches. This includes off-topic claims. |
+
+Only supported claims count toward required facts. The checker returns original policy wording for review. A changed deadline gets flagged as unsupported because the checker cannot reason about numeric ranges.
+
+## Where it fails
+
+"Shipping costs nothing" misses "Shipping is free." I accepted that tradeoff because even a near-perfect word overlap can hide a changed fee or deadline. Clause splitting can also lose context. In "If approved, returns are free and shipping is free", the second clause may incorrectly appear unconditional.
+
+I would improve condition handling first. I would keep conditional sentences together until the checker can identify which claims each condition governs, then test paired answers with and without the condition.
+
+Built with Codex using a fictional repair policy.

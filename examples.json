@@ -1,0 +1,30 @@
+{
+  "reference": "Repairs take 5 business days. Return shipping is free. Batteries are not covered. Customers can track repairs online.",
+  "cases": [
+    {
+      "name": "supported",
+      "answer": "Repairs take 5 working days.",
+      "expected": ["supported"]
+    },
+    {
+      "name": "invented benefit",
+      "answer": "Customers can borrow a replacement phone.",
+      "expected": ["unsupported"]
+    },
+    {
+      "name": "mixed",
+      "answer": "Return shipping is free, and customers can request same-day delivery.",
+      "expected": ["supported", "unsupported"]
+    },
+    {
+      "name": "contradiction",
+      "answer": "Batteries are covered.",
+      "expected": ["contradicted"]
+    },
+    {
+      "name": "off topic",
+      "answer": "The cafe closes at noon.",
+      "expected": ["unsupported"]
+    }
+  ]
+}
