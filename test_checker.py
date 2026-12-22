@@ -12,6 +12,33 @@ def verdict(policy, answer):
 
 
 class CheckerTests(unittest.TestCase):
+    def test_compound_subject_is_one_required_fact(self):
+        for fact in ("Card and UPI refunds take 3-5 business days.",
+                     "Innerwear, socks, and perfumes are non-returnable."):
+            with self.subTest(fact=fact):
+                result = check(fact, fact, required=[fact])
+                self.assertEqual(result["claims"], [
+                    {"claim": fact, "verdict": "supported", "evidence": [fact]}])
+                self.assertEqual(result["missing"], [])
+                self.assertEqual(check(fact, "", required=[fact])["missing"], [fact])
+
+    def test_compound_subjects_inside_separate_clauses(self):
+        first = "Card and UPI refunds take 3-5 business days"
+        second = "socks and perfumes are non-returnable."
+        rows = check(first + ". " + second, first + ", but " + second)["claims"]
+        self.assertEqual([r["claim"] for r in rows], [first, second])
+        self.assertEqual([r["verdict"] for r in rows], ["supported", "supported"])
+
+    def test_negative_policy_adjectives(self):
+        for adjective in ("refundable", "returnable", "exchangeable"):
+            for prefix in ("non-", "non ", "non"):
+                with self.subTest(adjective=adjective, prefix=prefix):
+                    policy = f"Items are {prefix}{adjective}."
+                    positive = f"Items are {adjective}."
+                    self.assertEqual(verdict(policy, positive), "contradicted")
+                    self.assertEqual(verdict(positive, policy), "contradicted")
+                    self.assertEqual(verdict(policy, f"Items are not {adjective}."), "supported")
+
     def test_examples(self):
         for policy, case in cases():
             if case.get("adversarial"):

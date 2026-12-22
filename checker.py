@@ -8,10 +8,8 @@ from quantities import normalize, numeric_conflict
 
 BOUNDARY = re.compile(r"(?<=[.!?])\s+|;|\n\s*\n|\n(?=\s*[-*\u2022][ \t]+)")
 CONDITION = re.compile(r"^for\b|\b(if|unless|when|provided|only|except|within)\b", re.I)
-CONJUNCTION = re.compile(
-    r",?\s+(?:and|but)\s+(?=[\w' -]+?\b(?:is|are|can|must|will|may|takes?|costs?|ships?|includes?)\b)",
-    re.I,
-)
+CONJUNCTION = re.compile(r",?\s+(?:and|but)\s+", re.I)
+VERB = re.compile(r"\b(?:is|are|can|must|will|may|takes?|costs?|ships?|includes?)\b", re.I)
 STOP = set("a an the it is are can cannot will may must and but not to for by with at of on in your you our also take takes costs includes days business".split())
 
 
@@ -29,19 +27,31 @@ def unwrap(text):
     return text.replace("\u00ad", "")
 
 
+def split_clauses(sentence):
+    # Keep noun lists intact. Check only the unsplit remainder on each pass.
+    start = 0
+    for join in CONJUNCTION.finditer(sentence):
+        left = sentence[start:join.start()]
+        right = sentence[join.end():]
+        if VERB.search(left) and VERB.search(right):
+            yield left
+            start = join.end()
+    yield sentence[start:]
+
+
 def claims(text):
     # Single line breaks inside a paragraph are likely PDF wraps.
     for part in BOUNDARY.split(unwrap(text)):
         sentence = " ".join(part.split()).lstrip("-*\u2022 ")
         parts = [sentence]
         if not CONDITION.search(sentence):
-            joins = re.findall(r"\b(?:and|but)\b", sentence, re.I)
+            joins = CONJUNCTION.findall(sentence)
             shared = SHARED.fullmatch(sentence) if len(joins) == 1 else None
             if shared:
                 subject, first, second = shared.groups()
                 parts = [subject + " " + first, subject + " " + second]
             else:
-                parts = CONJUNCTION.split(sentence)
+                parts = split_clauses(sentence)
         for claim in parts:
             if claim.strip(" .!?"):
                 yield claim.strip()

@@ -41,7 +41,7 @@ def normalize(text):
     for short, full in {"isn't": "is not", "aren't": "are not", "can't": "cannot",
                         "can not": "cannot", "won't": "will not"}.items():
         text = re.sub(rf"\b{short}\b", full, text)
-    text = re.sub(r"\bnon[ -]?refundable\b", "not refundable", text)
+    text = re.sub(r"\bnon[ -]?(refundable|returnable|exchangeable)\b", r"not \1", text)
     text = WRITTEN.sub(written_number, text)
     text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
     text = re.sub(r"(?<=\d)\s*(?:[-\u2013\u2014]|\bto\b)\s*(?=\d)", "-", text)
