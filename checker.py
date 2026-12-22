@@ -24,7 +24,7 @@ def claims(text):
 
 
 def normalize(text):
-    text = text.casefold().rstrip(".!?").replace("?", "'")
+    text = text.casefold().rstrip(".!?").replace("\u2019", "'")
     for short, full in {"isn't": "is not", "aren't": "are not",
                         "can't": "cannot", "can not": "cannot"}.items():
         text = re.sub(rf"\b{short}\b", full, text)

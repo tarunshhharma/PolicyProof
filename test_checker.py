@@ -23,6 +23,7 @@ class CheckerTests(unittest.TestCase):
             self.assertEqual(verdict(policy, answer), "unsupported")
 
     def test_negation_keeps_original_evidence(self):
+        self.assertEqual(verdict("Shipping is free.", "Shipping isn\u2019t free."), "contradicted")
         result = check("Shipping isn't free.", "Shipping is free.")
         self.assertEqual(result["claims"][0], {
             "claim": "Shipping is free.", "verdict": "contradicted",

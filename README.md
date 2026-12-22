@@ -2,7 +2,7 @@
 
 A small offline checker for short English support policies. It reports each claim separately so a correct opening sentence cannot hide an invented promise.
 
-Run all five examples with Python 3.10+ from this directory. No packages or API keys are needed.
+Run all five examples from this directory with Python 3.9+. The checker uses only the standard library and runs offline.
 
 ```sh
 python checker.py
@@ -16,6 +16,15 @@ python -m unittest -v
 ```
 
 The first claim is supported by "Shipping is free." The delivery estimate is unsupported. "Keep your receipt." appears under `missing`. Repeat `--require` for each mandatory clause. Without it, the checker assumes no facts are mandatory.
+
+You can also import the same checker from Python.
+
+```python
+from checker import check
+
+result = check("Shipping is free.", "Shipping is free, but delivery takes 2 days.")
+print([row["verdict"] for row in result["claims"]])  # ['supported', 'unsupported']
+```
 
 ## How it decides
 
