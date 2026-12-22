@@ -1,30 +1,23 @@
 {
-  "reference": "Repairs take 5 business days. Return shipping is free. Batteries are not covered. Customers can track repairs online.",
+  "policies": {
+    "returns": "Returns are accepted within thirty days. Refunds take 5-7\nbusiness days. Return shipping costs $6. Sale items are non-refundable. For members, exchanges are free and pickup is free.",
+    "billing": "The trial lasts two weeks. The Pro plan costs $19.00 per month. Annual plans save 20%. Customers can cancel online. The Pro plan includes email support."
+  },
   "cases": [
-    {
-      "name": "supported",
-      "answer": "Repairs take 5 working days.",
-      "expected": ["supported"]
-    },
-    {
-      "name": "invented benefit",
-      "answer": "Customers can borrow a replacement phone.",
-      "expected": ["unsupported"]
-    },
-    {
-      "name": "mixed",
-      "answer": "Return shipping is free, and customers can request same-day delivery.",
-      "expected": ["supported", "unsupported"]
-    },
-    {
-      "name": "contradiction",
-      "answer": "Batteries are covered.",
-      "expected": ["contradicted"]
-    },
-    {
-      "name": "off topic",
-      "answer": "The cafe closes at noon.",
-      "expected": ["unsupported"]
-    }
+    {"domain":"returns", "name":"supported", "answer":"Refunds take five to seven working days.", "expected":["supported"]},
+    {"domain":"billing", "name":"unsupported", "answer":"The Pro plan includes phone support.", "expected":["unsupported"]},
+    {"domain":"returns", "name":"partial", "answer":"Returns are accepted within 30 days. Returns include a gift card.", "expected":["supported","unsupported"]},
+    {"domain":"returns", "name":"contradicted", "answer":"Sale items are refundable.", "expected":["contradicted"]},
+    {"domain":"billing", "name":"off topic", "answer":"The cafe closes at noon.", "expected":["off_topic"]},
+    {"domain":"returns", "name":"fee", "answer":"Return shipping is free.", "expected":["contradicted"]},
+    {"domain":"returns", "name":"range", "answer":"Refunds take 8-10 business days.", "expected":["contradicted"]},
+    {"domain":"billing", "name":"weeks", "answer":"The trial lasts 14 days.", "expected":["supported"]},
+    {"domain":"billing", "name":"price", "answer":"The Pro plan costs 19 dollars per month.", "expected":["supported"]},
+    {"domain":"billing", "name":"discount", "answer":"Annual plans save 25 percent.", "expected":["contradicted"]},
+    {"domain":"billing", "name":"negation", "answer":"Customers cannot cancel online.", "expected":["contradicted"]},
+    {"domain":"billing", "name":"follow-up", "answer":"The Pro plan includes email support. It also includes backups.", "expected":["supported","unsupported"]},
+    {"domain":"returns", "name":"lost qualifier", "adversarial":true, "answer":"Pickup is free.", "expected":["unsupported"]},
+    {"domain":"billing", "name":"paraphrase", "adversarial":true, "answer":"The trial runs for a fortnight.", "expected":["supported"]},
+    {"domain":"returns", "name":"implicit denial", "adversarial":true, "answer":"You can get a refund on sale items.", "expected":["contradicted"]}
   ]
 }

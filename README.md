@@ -1,48 +1,67 @@
 # Grounded or not?
 
-A small offline checker for short English support policies. It reports each claim separately so a correct opening sentence cannot hide an invented promise.
+Check a support answer against a policy, one claim at a time. Runs offline with Python 3.9+ and the standard library. No installation or API key needed.
 
-Run all five examples from this directory with Python 3.9+. The checker uses only the standard library and runs offline.
+## Run
 
-```sh
-python checker.py
-```
-
-Try your own policy and answer, then run the tests.
+From the directory containing `grounded.py`, run any one line.
 
 ```sh
-python checker.py "Shipping is free. Keep your receipt." "Shipping is free, but delivery takes 2 days." --require "Keep your receipt."
+python -m grounded --demo
+python -m grounded --eval
 python -m unittest -v
+python -m grounded --ref "Shipping costs six dollars. Keep your receipt." --answer "Shipping is free." --require "Keep your receipt."
 ```
 
-The first claim is supported by "Shipping is free." The delivery estimate is unsupported. "Keep your receipt." appears under `missing`. Repeat `--require` for each mandatory clause. Without it, the checker assumes no facts are mandatory.
+The custom command takes literal text and returns JSON. Expect `contradicted` with "Shipping costs six dollars." as evidence and "Keep your receipt." under `missing`. Omit `--require` to skip omission checks or repeat it for multiple mandatory clauses. Each must match a policy clause after normalization.
 
-You can also import the same checker from Python.
+The same check is available from Python.
 
 ```python
-from checker import check
+from grounded import check
 
-result = check("Shipping is free.", "Shipping is free, but delivery takes 2 days.")
-print([row["verdict"] for row in result["claims"]])  # ['supported', 'unsupported']
+print(check("Shipping costs six dollars. Keep your receipt.", "Shipping is free.",
+            required=["Keep your receipt."]))
 ```
 
-## How it decides
+## How it works
 
-`check(reference, answer, required=())` splits both inputs at sentence boundaries, newlines, semicolons and some conjunctions. It indexes policy clauses after normalizing case, whitespace, final punctuation, a few contractions and working/business days. It preserves word order, numbers and conditions.
+1. `checker.py` joins soft line wraps, separates bullets and sentences, and splits simple compound claims. "Shipping costs $5 and takes three days" becomes two claims that can cite different evidence.
+2. `quantities.py` normalizes number words from zero to ninety-nine, weeks to days, prices, percentages and ranges. Business days stay distinct. Numeric conflicts require matching surrounding text, including tier identifiers and earlier measured values.
+3. A complete normalized match is `supported`. A simple negation flip or disjoint measured values can be `contradicted`. Finding both yields `ambiguous`. A missing match is `unsupported`, or `off_topic` if no topic words overlap. Pronoun-led follow-ups skip that last heuristic.
 
-| Verdict | Evidence |
-| --- | --- |
-| supported | A whole normalized clause matches. |
-| contradicted | Flipping one simple predicate such as "is" to "is not" produces a match. |
-| ambiguous | The policy contains both versions. |
-| unsupported | Neither version matches. This includes off-topic claims. |
+A partial answer keeps its individual verdicts. Only supported claims count toward required facts.
 
-Only supported claims count toward required facts. The checker returns original policy wording for review. A changed deadline gets flagged as unsupported because the checker cannot reason about numeric ranges.
+## Evaluation
 
-## Where it fails
+`--demo` shows the first five examples. `--eval` runs both labeled sets, including known failures. Unit tests check behavior that should pass. The evaluation measures how often the checker agrees with the expected labels.
 
-"Shipping costs nothing" misses "Shipping is free." I accepted that tradeoff because even a near-perfect word overlap can hide a changed fee or deadline. The checker keeps sentences with common condition words like "if" together to avoid dropping restrictions. It can still miss conditions like "For members, returns are free and shipping is free" and incorrectly support free shipping for everyone.
+| Set | Exact answers | Correct claim labels | Support precision | Support recall |
+| --- | ---: | ---: | ---: | ---: |
+| `examples.json` (returns and SaaS billing) | 13/15 | 15/17 | 5/5 | 5/6 |
+| `adversarial.json` (additional challenges) | 3/5 | 6/8 | 4/4 | 4/5 |
 
-I would improve condition handling first. I would carry introductory restrictions such as "for members" into each clause, then test paired answers with and without the restriction.
+An exact answer requires all labels in order. A claim-count mismatch earns zero correct claims for that answer. Precision counts correct support predictions among all support predictions. Recall counts supported claims found among all labeled supported claims. Both sets informed development, so these small samples cannot establish production accuracy.
 
-Built with Codex using a fictional repair policy.
+The pasted-bullets example adapts [Apple's US return policy](https://www.apple.com/shop/help/returns_refund) with a shortened second bullet and simulated line breaks, tabs and hyphenation. All examples are stored locally.
+
+## Where this checker gets it wrong
+
+These are all four `MISS` rows from `python -m grounded --eval`.
+
+| Case | Policy clause | Answer | Expected | Observed |
+| --- | --- | --- | --- | --- |
+| paraphrase | The trial lasts two weeks. | The trial runs for a fortnight. | `supported` | `unsupported` |
+| implicit denial | Sale items are non-refundable. | You can get a refund on sale items. | `contradicted` | `unsupported` |
+| heavy paraphrase | Members may terminate their subscription at any time. | Subscribers can quit whenever they like. | `supported` | `off_topic` |
+| implicit conflict | Renewal requires manual approval. | Renewal happens automatically. | `contradicted` | `unsupported` |
+
+The checker can mistake synonyms for a topic change and miss contradictions expressed without a direct negation. It can also lose a restriction carried by a section heading.
+
+## One thing I'd change
+
+I would add a hybrid retrieval and natural language inference (NLI) step for unresolved and off-topic claims. Rank policy clauses by both keyword and embedding similarity, merge the rankings, and pass the top three clauses with their section headings to an NLI model. Require a cited clause for support or contradiction, preserve numeric and eligibility checks, and leave uncertain claims unsupported.
+
+I would compare this against the current rules on unseen policies, measuring retrieval recall at three and whether support recall improves without increasing false support. The current submission runs entirely on deterministic rules.
+
+Built with Codex.

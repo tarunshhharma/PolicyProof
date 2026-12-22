@@ -1,0 +1,33 @@
+[
+  {
+    "name": "heavy paraphrase",
+    "reference": "Members may terminate their subscription at any time.",
+    "answer": "Subscribers can quit whenever they like.",
+    "expected": ["supported"]
+  },
+  {
+    "name": "swapped timeframes",
+    "reference": "Tier 1 refunds take 3 days. Tier 2 refunds take 7 days.",
+    "answer": "Tier 1 refunds take 7 days. Tier 2 refunds take 3 days.",
+    "expected": ["contradicted", "contradicted"]
+  },
+  {
+    "name": "implicit conflict",
+    "reference": "Renewal requires manual approval.",
+    "answer": "Renewal happens automatically.",
+    "expected": ["contradicted"]
+  },
+  {
+    "name": "shared subject",
+    "reference": "Shipping costs $5. Shipping takes 3 days.",
+    "answer": "Shipping costs $5 and takes three days.",
+    "expected": ["supported", "supported"]
+  },
+  {
+    "name": "pasted bullets",
+    "source": "https://www.apple.com/shop/help/returns_refund",
+    "reference": "Standard Return Policy\r\n  \u2022\tYou have 14 calen-\r\n    dar days to return an item from the date you\r\n    received it.\r\n  \u2022\tOnly direct Apple pur\u00ad\nchases qualify.",
+    "answer": "You have 14 calendar days to return an item from the date you received it. Only direct Apple purchases qualify.",
+    "expected": ["supported", "supported"]
+  }
+]
