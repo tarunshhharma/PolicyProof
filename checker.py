@@ -6,18 +6,21 @@ import re
 from pathlib import Path
 
 # Only split conjunctions when the next clause looks like a full statement.
-BOUNDARY = re.compile(
-    r"(?<=[.!?])\s+|[;\n]+|,?\s+(?:and|but)\s+"
+BOUNDARY = re.compile(r"(?<=[.!?])\s+|[;\n]+")
+CONDITION = re.compile(r"\b(if|unless|when|provided|only|except|within)\b", re.I)
+CONJUNCTION = re.compile(
+    r",?\s+(?:and|but)\s+"
     r"(?=[\w' -]+?\b(?:is|are|can|must|will|may|takes?|costs?|ships?)\b)",
     re.I,
 )
 
 
 def claims(text):
-    for part in BOUNDARY.split(text):
-        part = part.strip()
-        if part.strip(" .!?"):
-            yield part
+    for sentence in BOUNDARY.split(text):
+        parts = [sentence] if CONDITION.search(sentence) else CONJUNCTION.split(sentence)
+        for part in parts:
+            if part.strip().strip(" .!?"):
+                yield part.strip()
 
 
 def normalize(text):

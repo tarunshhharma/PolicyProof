@@ -42,3 +42,7 @@ class CheckerTests(unittest.TestCase):
     def test_empty_inputs(self):
         self.assertEqual(check("Policy.", "")["claims"], [])
         self.assertEqual(verdict("", "Free delivery."), "unsupported")
+
+    def test_shared_condition_stays_attached(self):
+        policy = "If approved, returns are free and shipping is free."
+        self.assertEqual(verdict(policy, "Shipping is free."), "unsupported")

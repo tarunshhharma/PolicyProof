@@ -32,8 +32,8 @@ Only supported claims count toward required facts. The checker returns original 
 
 ## Where it fails
 
-"Shipping costs nothing" misses "Shipping is free." I accepted that tradeoff because even a near-perfect word overlap can hide a changed fee or deadline. Clause splitting can also lose context. In "If approved, returns are free and shipping is free", the second clause may incorrectly appear unconditional.
+"Shipping costs nothing" misses "Shipping is free." I accepted that tradeoff because even a near-perfect word overlap can hide a changed fee or deadline. The checker keeps sentences with common condition words like "if" together to avoid dropping restrictions. It can still miss conditions like "For members, returns are free and shipping is free" and incorrectly support free shipping for everyone.
 
-I would improve condition handling first. I would keep conditional sentences together until the checker can identify which claims each condition governs, then test paired answers with and without the condition.
+I would improve condition handling first. I would carry introductory restrictions such as "for members" into each clause, then test paired answers with and without the restriction.
 
 Built with Codex using a fictional repair policy.
